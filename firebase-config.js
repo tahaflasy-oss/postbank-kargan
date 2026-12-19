@@ -1,12 +1,13 @@
 /* Firebase Web App configuration
-   Firebase Console > Project settings > General > Your apps > SDK setup and configuration > Config
-   مقدارهای نمونه را با تنظیمات واقعی پروژه postbank-kargan جایگزین کنید.
+   Project: postbank-1a228
+   Source: Firebase Console > Project settings > General > Your apps
 */
 window.FIREBASE_CONFIG = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "postbank-kargan.firebaseapp.com",
-  projectId: "postbank-kargan",
-  storageBucket: "postbank-kargan.firebasestorage.app",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyC39DER-YoMGU93VwYwbFFg_XnysTaPaIs",
+  authDomain: "postbank-1a228.firebaseapp.com",
+  projectId: "postbank-1a228",
+  storageBucket: "postbank-1a228.firebasestorage.app",
+  messagingSenderId: "978914575152",
+  appId: "1:978914575152:web:c22efbd26458853890fef5",
+  measurementId: "G-3BYD5GHTGH"
 };

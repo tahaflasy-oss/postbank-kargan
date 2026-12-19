@@ -14,12 +14,51 @@
   }
   async function loadPublicData(){
     if(!db)return;
-    try{const [l,n,s]=await Promise.all([db.collection('loanPlans').get(),db.collection('notices').get(),db.collection('settings').doc('branch').get()]);
-      loans=l.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.published!==false);
-      notices=n.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.published!==false).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
-      branch=s.exists?s.data():{};renderLoans(loans);renderNews(notices);renderBranch(branch);
-    }catch(e){console.error(e);renderLoans([]);renderNews([]);toast('دریافت اطلاعات ممکن نشد؛ قوانین Firestore را بررسی کنید.');}
+    // Fetch each public section independently so one failed request does not
+    // make the whole website look broken or show a misleading Firestore-rules warning.
+    const results = await Promise.allSettled([
+      db.collection('loanPlans').get(),
+      db.collection('notices').get(),
+      db.collection('settings').doc('branch').get()
+    ]);
+    let successCount = 0;
+    const [loanResult, noticeResult, branchResult] = results;
+
+    if(loanResult.status === 'fulfilled'){
+      loans = loanResult.value.docs
+        .map(d => ({id:d.id,...d.data()}))
+        .filter(x => x.published !== false);
+      successCount++;
+      renderLoans(loans);
+    }else{
+      console.warn('Loan plans could not be loaded:', loanResult.reason);
+    }
+
+    if(noticeResult.status === 'fulfilled'){
+      notices = noticeResult.value.docs
+        .map(d => ({id:d.id,...d.data()}))
+        .filter(x => x.published !== false)
+        .sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+      successCount++;
+      renderNews(notices);
+    }else{
+      console.warn('Notices could not be loaded:', noticeResult.reason);
+    }
+
+    if(branchResult.status === 'fulfilled'){
+      branch = branchResult.value.exists ? branchResult.value.data() : {};
+      successCount++;
+      renderBranch(branch);
+    }else{
+      console.warn('Branch settings could not be loaded:', branchResult.reason);
+    }
+
+    if(successCount === 0){
+      toast('ارتباط با سرویس اطلاعات برقرار نشد؛ اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.');
+    }
   }
+  // If the page was opened while the device was offline, retry when it reconnects.
+  window.addEventListener('online', () => loadPublicData());
   function renderLoans(items){const grid=$('loanGrid');if(!grid)return;const q=($('loanSearch')?.value||'').trim().toLowerCase();const filtered=items.filter(x=>(x.title||'').toLowerCase().includes(q)||(x.description||'').toLowerCase().includes(q));if(!filtered.length){grid.innerHTML='<div class="empty-state">در حال حاضر طرحی برای نمایش ثبت نشده است. برای دریافت شرایط روز به باجه مراجعه کنید.</div>';return;}grid.innerHTML=filtered.map(x=>`<article class="loan-card"><span class="status-tag">${esc(x.statusLabel||'نیازمند استعلام')}</span><h3>${esc(x.title||'طرح تسهیلاتی')}</h3><p>${esc(x.description||'برای اطلاع از شرایط این طرح به باجه مراجعه کنید.')}</p><div class="loan-meta"><div><small>سقف اعلامی</small><b>${x.maxAmount?fmt(x.maxAmount)+' تومان':'استعلام از باجه'}</b></div><div><small>نرخ / کارمزد</small><b>${x.rate!==undefined&&x.rate!==null&&x.rate!==''?esc(x.rate)+'٪':'استعلام از باجه'}</b></div><div><small>بازپرداخت</small><b>${x.months?esc(x.months)+' ماه':'طبق ضوابط طرح'}</b></div><div><small>وضعیت</small><b>${esc(x.validity||'نیازمند تأیید باجه')}</b></div></div><button type="button" data-loan="${esc(x.id)}">مشاهده شرایط و مدارک ←</button></article>`).join('');grid.querySelectorAll('[data-loan]').forEach(b=>b.addEventListener('click',()=>{const x=loans.find(v=>v.id===b.dataset.loan);if(!x)return;const docs=Array.isArray(x.documents)?x.documents:[];showModal(x.title||'جزئیات طرح',`<p>${esc(x.description||'')}</p><ul>${docs.map(d=>`<li>${esc(d)}</li>`).join('')||'<li>مدارک اختصاصی را از باجه استعلام کنید.</li>'}</ul><p><b>نکته:</b> اطلاعات این صفحه قطعی یا تعهدآور نیست؛ شرایط نهایی را با باجه بررسی کنید.</p>`);}));}
   function renderNews(items){const el=$('newsList');if(!el)return;if(!items.length){el.innerHTML='<div class="empty-state">هنوز اطلاعیه‌ای منتشر نشده است.</div>';return;}el.innerHTML=items.map(x=>`<article class="news-card"><time>${esc(x.dateLabel||'اطلاعیه باجه')}</time><h3>${esc(x.title||'اطلاعیه')}</h3><p>${esc(x.body||'')}</p></article>`).join('');}
   function renderBranch(x){$('branchAddress').textContent=x.address||'نشانی باجه هنوز توسط مدیر ثبت نشده است.';$('branchPhone').textContent=x.phone||'—';$('branchHours').textContent=x.hours||'—';$('mapHint').textContent=x.lat&&x.lng?'موقعیت ثبت‌شده باجه؛ برای بازکردن نقشه کلیک کنید.':'موقعیت دقیق پس از ثبت توسط مدیر نمایش داده می‌شود.';const link=x.lat&&x.lng?`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.lat+','+x.lng)}`:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.address||'Post Bank Korgan');$('mapLink').href=link;const tg=$('telegramChannelLink');if(tg){const url=String(x.telegramLink||'').trim();if(/^https?:\/\/(t\.me|telegram\.me)\//i.test(url)){tg.href=url;tg.classList.remove('hidden');}else{tg.removeAttribute('href');tg.classList.add('hidden');}}}

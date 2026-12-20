@@ -11,3 +11,33 @@ body{padding-bottom:92px}
 .toast{bottom:92px}
 }
 @media(max-width:360px){.bottom-nav a{font-size:9px}}
+
+body.home .topbar{position:sticky;top:0;height:0;padding:0;overflow:visible;background:transparent;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;z-index:35}
+body.home .topbar .container{width:min(1160px,calc(100% - 20px))}
+body.home .navwrap{position:relative;top:10px;min-height:66px;padding:0 10px;gap:14px;border-radius:33px;background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid #fff;box-shadow:0 8px 26px rgba(6,69,46,.2);font-family:inherit}
+body.home .brand{gap:10px;min-width:auto}
+body.home .brand .brand-logo{width:44px;height:44px;flex:none}
+body.home .brand .brand-title{font-size:15px;font-weight:800;letter-spacing:0;line-height:1.4}
+body.home .brand-sub{font-size:10px;color:var(--muted);font-weight:400;line-height:1.3}
+body.home .nav-pill{display:flex;align-items:center;gap:4px;background:#e4f2ea;border-radius:26px;padding:4px}
+body.home .icon-btn{width:40px;height:40px;border:0;border-radius:50%;background:#fff;color:var(--green);display:grid;place-items:center;cursor:pointer;padding:0;font-family:inherit}
+body.home .icon-btn svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+body.home .profile-btn{display:inline-flex;gap:6px;width:auto;padding:0 14px;border-radius:22px;font-size:12px;font-weight:700;color:var(--deep)}
+body.home .profile-btn svg{width:18px;height:18px}
+body.home .menu-toggle.icon-btn{display:none;background:transparent}
+body.home .hero-grid{padding-top:105px}
+body.home{scroll-padding-top:96px}
+html:has(body.home){scroll-padding-top:96px}
+@media(max-width:760px){
+body.home .navwrap{flex-wrap:nowrap;min-height:64px;padding:0 8px;gap:8px}
+body.home .brand .brand-title{font-size:14px}
+body.home .menu-toggle.icon-btn{display:grid;margin:0}
+body.home .profile-btn{width:40px;padding:0;border-radius:50%}
+body.home .profile-btn .pt{display:none}
+body.home .nav-actions{order:0}
+body.home  nav{position:absolute;top:calc(100% + 8px);right:0;left:0;order:0;padding:8px 20px;border-radius:28px;background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid #fff;box-shadow:0 12px 30px rgba(6,69,46,.22)}
+body.home  nav a{padding:10px 3px}
+body.home  nav a:last-child{border-bottom:0}
+body.home .hero-grid{padding-top:96px}
+}
+@media(max-width:380px){body.home .brand-sub{display:none}body.home .brand .brand-title{font-size:13px}}

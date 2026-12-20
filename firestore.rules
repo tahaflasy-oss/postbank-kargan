@@ -6,17 +6,18 @@ service cloud.firestore {
         && request.auth.token.email == "tahaflasy@gmail.com"
         && request.auth.token.email_verified == true;
     }
+    // فقط موارد منتشرشده برای عموم خوانده می‌شوند؛ پیش‌نویس‌ها فقط برای مدیر.
     match /loanPlans/{document} {
-      allow read: if true;
+      allow read: if resource.data.published == true || isAdmin();
       allow write: if isAdmin();
     }
     match /notices/{document} {
-      allow read: if true;
+      allow read: if resource.data.published == true || isAdmin();
       allow write: if isAdmin();
     }
     match /settings/{document} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if isAdmin() && document == 'branch';
     }
     match /{document=**} {
       allow read, write: if false;

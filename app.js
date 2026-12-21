@@ -5,13 +5,79 @@
   const fmt = (n) => new Intl.NumberFormat('fa-IR').format(Math.round(Number(n)||0));
   const esc = (s='') => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let auth=null, db=null, currentUser=null, loans=[], notices=[], branch={};
+  const BRANCH_PUBLIC = {
+    address: 'اردبیل، ۱۸ کیلومتری جاده خلخال، ورودی روستای کرگان',
+    phone: '09147092466',
+    hours: '۸:۰۰ الی ۱۳:۰۰',
+    rubikaLink: 'https://rubika.ir/postpankkergan',
+    baleLink: 'https://ble.ir/Postban_kargan'
+  };
+  const DEFAULT_LOAN_PLANS = [
+    {id:'static-hasanat',image:'assets/hasanat.jpg',title:'طرح حسنات',statusLabel:'جزئیات نهایی نیازمند استعلام',description:'تسهیلات قرض‌الحسنه با اتکا به سپرده‌گذاری و میانگین حساب؛ مبلغ نهایی به مدت سپرده‌گذاری، دوره بازپرداخت و ضوابط اعتباری بستگی دارد.',tableRows:[
+      {label:'نوع تسهیلات',value:'قرض‌الحسنه'},
+      {label:'سقف اشخاص حقیقی',value:'تا ۳۰۰ میلیون تومان (معادل ۳ میلیارد ریال)'},
+      {label:'سقف اشخاص حقوقی',value:'تا ۷۵۰ میلیون تومان (معادل ۷٫۵ میلیارد ریال)'},
+      {label:'نرخ کارمزد اعلام‌شده',value:'۴ درصد؛ جزئیات قرارداد باید از باجه استعلام شود'},
+      {label:'مدت سپرده‌گذاری',value:'۱ تا ۱۲ ماه'},
+      {label:'مدت بازپرداخت',value:'۶ تا ۴۸ ماه'},
+      {label:'مبنای تعیین مبلغ',value:'مدت و میانگین سپرده‌گذاری و جدول ضرایب مورد تأیید بانک'},
+      {label:'ضمانت',value:'اعتبارسنجی و تضامین مورد قبول بانک'}
+    ],sourceUrl:'https://vamgard.org/vam/hasanat-postbank'},
+    {id:'static-chekame',title:'طرح چکامه',statusLabel:'مهلت اولیه اجرا تا پایان آبان ۱۴۰۵ گزارش شده؛ تمدید را استعلام کنید',description:'طرح تأمین مالی فعالان اقتصادی دارای چک‌های واگذارشده به شعب و باجه‌های پست بانک. تخصیص تسهیلات به تعداد و مبلغ چک‌ها و میانگین حساب وابسته است.',tableRows:[
+      {label:'گروه مشمول',value:'اشخاص حقیقی و حقوقی فعال اقتصادی دارای چک واگذارشده و وصول‌شده'},
+      {label:'دوره بررسی میانگین',value:'۱ تا ۱۲ ماه'},
+      {label:'نرخ سود برای سپرده‌گذاری ۱ تا ۳ ماه',value:'۲۳ درصد'},
+      {label:'نرخ سود برای سپرده‌گذاری ۴ تا ۹ ماه',value:'۱۹ درصد'},
+      {label:'نرخ سود برای سپرده‌گذاری ۱۰ تا ۱۲ ماه',value:'۱۶ درصد'},
+      {label:'بازپرداخت مرابحه',value:'۶، ۱۲، ۲۴ یا ۳۶ ماه؛ طبق ضوابط طرح'},
+      {label:'سرمایه در گردش',value:'بازپرداخت یکجا در دوره‌های ۳، ۶ یا ۹ ماهه'},
+      {label:'افزایش سقف تشویقی',value:'برای حداقل ۵ چک وصول‌شده در ماه با مبلغ هر چک حداقل ۵۰ میلیون ریال، به ازای هر چک ۵ میلیون ریال به سقف افزوده می‌شود؛ مشروط به ضوابط طرح'},
+      {label:'مهلت اولیه اعلام‌شده',value:'از ابتدای اردیبهشت تا پایان آبان ۱۴۰۵؛ وضعیت تمدید نیازمند استعلام'}
+    ],sourceUrl:'https://tejaratgardan.ir/با-محوریت-حمایت-از-فعالان-اقتصادی،-از-طرح-تسهیلاتی-چکامه-پست-بانک-ایران-رونمایی-شد/'},
+    {id:'static-rahmat3',image:'assets/rahmat3.jpg',title:'طرح رحمت ۳',statusLabel:'طرح دوره قبل؛ وضعیت اجرا و جایگزینی با طرح‌های جدید استعلام شود',description:'تسهیلات قرض‌الحسنه مبتنی بر سپرده‌گذاری و میانگین حساب. اطلاعات زیر مربوط به نسخه منتشرشده طرح رحمت ۳ است و لزوماً به معنای فعال‌بودن آن در حال حاضر نیست.',tableRows:[
+      {label:'نوع تسهیلات',value:'قرض‌الحسنه'},
+      {label:'سقف اشخاص حقیقی',value:'تا ۳۰۰ میلیون تومان'},
+      {label:'سقف اشخاص حقوقی',value:'تا ۷۵۰ میلیون تومان'},
+      {label:'کارمزد',value:'۴ درصد'},
+      {label:'مدت سپرده‌گذاری',value:'۱ تا ۱۲ ماه'},
+      {label:'مدت بازپرداخت',value:'۶ تا ۴۸ ماه'},
+      {label:'نمونه قسط',value:'برای ۳۰۰ میلیون تومان و ۴۸ ماه، حدود ۶ میلیون و ۸۱۸ هزار تومان در ماه؛ نمونه محاسباتی'},
+      {label:'ضمانت',value:'اعتبارسنجی و ضمانت مورد تأیید بانک'},
+      {label:'شرط عمومی',value:'رعایت ضوابط اعتباری و نداشتن موانع بانکی مؤثر'}
+    ],sourceUrl:'https://eghtesadegardeshgari.com/60552/شرایط-دریافت-وام-قرض-الحسنه-پست-بانک-مرداد-۱۴۰۵/'},
+    {id:'static-rahmat4',title:'طرح رحمت ۴',statusLabel:'اجرای اعلام‌شده از ۱ مرداد ۱۴۰۵؛ شرایط روز استعلام شود',description:'نسخه به‌روزشده طرح قرض‌الحسنه رحمت با امکان دریافت تسهیلات متناسب با مدت سپرده‌گذاری در حساب ویژه رحمت ۴.',tableRows:[
+      {label:'نوع تسهیلات',value:'قرض‌الحسنه'},
+      {label:'سقف اشخاص حقیقی',value:'تا ۳ میلیارد ریال'},
+      {label:'سقف اشخاص حقوقی',value:'تا ۷٫۵ میلیارد ریال'},
+      {label:'کارمزد',value:'۴ درصد'},
+      {label:'حداکثر بازپرداخت',value:'۴۸ ماه'},
+      {label:'مبنای تخصیص',value:'مدت سپرده‌گذاری و میانگین حساب قرض‌الحسنه رحمت ۴'},
+      {label:'زمان اجرای اعلام‌شده',value:'از ۱ مرداد ۱۴۰۵'}
+    ],sourceUrl:'https://tejaratgardan.ir/رونمایی-از-طرح-تسهیلات-قرضالحسنه-۳-و-۷۵-میلیارد-ریالی-رحمت-۴-پست-بانک-ایران/'},
+    {id:'static-deposits',image:'assets/deposit-rates.jpg',title:'سپرده‌های سرمایه‌گذاری مدت‌دار',statusLabel:'نرخ‌های علی‌الحساب اعلام‌شده؛ نرخ روز شعبه ملاک است',description:'جدول نرخ‌های سپرده سرمایه‌گذاری مدت‌دار که در ابلاغیه‌های منتشرشده پست بانک ایران بازنشر شده است. این مورد سپرده‌گذاری است و تسهیلات وام محسوب نمی‌شود.',tableRows:[
+      {label:'کوتاه‌مدت عادی',value:'۵ درصد سالانه'},
+      {label:'کوتاه‌مدت ویژه سه‌ماهه',value:'۱۲ درصد سالانه'},
+      {label:'کوتاه‌مدت ویژه شش‌ماهه',value:'۱۷ درصد سالانه'},
+      {label:'بلندمدت یک‌ساله',value:'۲۰٫۵ درصد سالانه'},
+      {label:'بلندمدت دوساله',value:'۲۱٫۵ درصد سالانه'},
+      {label:'بلندمدت سه‌ساله',value:'۲۲٫۵ درصد سالانه'},
+      {label:'نکته',value:'نرخ‌ها علی‌الحساب و تابع بخشنامه‌های جاری و شرایط قرارداد هستند؛ نرخ قطعی و شرایط شکست سپرده را از شعبه استعلام کنید.'}
+    ],sourceUrl:'https://armaneghtesadi.com/885143/1403/03/19/'},
+    {id:'static-zarin',title:'طرح زرین',statusLabel:'طرح دارای بازه اجرا و شرایط اختصاصی؛ استعلام از باجه',description:'طرح مرتبط با تأمین مالی مازاد سپرده نقدی ضمانت‌نامه‌ها. مشمولان و سقف قابل پرداخت بر اساس ضوابط و اعتبارسنجی تعیین می‌شود.',tableRows:[
+      {label:'موضوع طرح',value:'جبران مازاد سپرده نقدی ضمانت‌نامه‌ها'},
+      {label:'گروه هدف',value:'مشتریان واجد شرایط ضمانت‌نامه‌ای'},
+      {label:'وضعیت اعلام‌شده',value:'تمدید تا پایان خرداد ۱۴۰۶ در گزارش منتشرشده'},
+      {label:'نرخ، سقف و بازپرداخت',value:'در گزارش عمومی جزئیات کامل جدول درج نشده؛ استعلام از باجه الزامی است'}
+    ],sourceUrl:'https://tejaratgardan.ir/طرح-زرین-پستبانک-ایران-با-افزایش-ضریب-پرداخت-تسهیلات-100-درصدی-تمدید-شد/'}
+  ];
+
   function toast(message){ const el=$('toast'); if(!el)return; el.textContent=message; el.classList.remove('hidden'); clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.classList.add('hidden'),3500); }
   function closeModal(){const m=$('detailModal');if(m){m.remove();document.body.classList.remove('modal-open');}}
   function showModal(title, html){ closeModal(); const wrap=document.createElement('div'); wrap.id='detailModal';wrap.className='modal-backdrop';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-modal','true');wrap.innerHTML=`<div class="modal"><button class="modal-close" aria-label="بستن">×</button><h3>${esc(title)}</h3>${html}</div>`;document.body.appendChild(wrap);document.body.classList.add('modal-open');wrap.addEventListener('click',e=>{if(e.target===wrap||e.target.classList.contains('modal-close'))closeModal();});wrap.querySelector('.modal-close').focus(); }
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeMenu();}});
   function setupFirebase(){
     const cfg=window.FIREBASE_CONFIG;
-    if(!window.firebase||!cfg||!cfg.apiKey||cfg.apiKey==='YOUR_API_KEY'){console.warn('Firebase config is not set.');renderLoans([]);renderNews([]);return false;}
+    if(!window.firebase||!cfg||!cfg.apiKey||cfg.apiKey==='YOUR_API_KEY'){console.warn('Firebase config is not set.');loans=DEFAULT_LOAN_PLANS;renderLoans(loans);renderNews([]);renderBranch(BRANCH_PUBLIC);return false;}
     try{if(!firebase.apps.length)firebase.initializeApp(cfg);auth=firebase.auth();db=firebase.firestore();auth.getRedirectResult().catch(e=>console.warn(e));auth.onAuthStateChanged(user=>{currentUser=user;renderProfile();});loadPublicData();return true;}catch(e){console.error(e);toast('راه‌اندازی Firebase ناموفق بود؛ تنظیمات را بررسی کنید.');return false;}
   }
   async function loadPublicData(){
@@ -27,13 +93,16 @@
     const [loanResult, noticeResult, branchResult] = results;
 
     if(loanResult.status === 'fulfilled'){
-      loans = loanResult.value.docs
+      const remoteLoans = loanResult.value.docs
         .map(d => ({id:d.id,...d.data()}))
         .filter(x => x.published !== false);
+      const remoteNames = new Set(remoteLoans.map(x=>String(x.title||'').replace(/[\s‌]/g,'').toLowerCase()));
+      loans = [...DEFAULT_LOAN_PLANS.filter(x=>!remoteNames.has(String(x.title||'').replace(/[\s‌]/g,'').toLowerCase())), ...remoteLoans];
       successCount++;
       renderLoans(loans);
     }else{
       console.warn('Loan plans could not be loaded:', loanResult.reason);
+      loans=DEFAULT_LOAN_PLANS;renderLoans(loans);
     }
 
     if(noticeResult.status === 'fulfilled'){
@@ -61,29 +130,90 @@
   }
   // If the page was opened while the device was offline, retry when it reconnects.
   window.addEventListener('online', () => loadPublicData());
-  const STATIC_LOANS = [
-    {id:'static-rahmat4',title:'طرح رحمت ۴',description:'تسهیلات قرض‌الحسنه با ایجاد میانگین حساب در حساب ویژه رحمت ۴؛ شرایط نهایی و ضرایب باید از باجه استعلام شود.',statusLabel:'طرح معرفی‌شده در سال ۱۴۰۵',maxAmount:'۳۰۰ میلیون (حقیقی) / ۷۵۰ میلیون (حقوقی)',rate:'۴٪ کارمزد',months:48,validity:'نیازمند استعلام روز',detail:`<p>بر اساس اطلاعیه‌های منتشرشده، طرح رحمت ۴ از اول مرداد ۱۴۰۵ در شعب و باجه‌های بانکی روستایی معرفی شد. تسهیلات قرض‌الحسنه با کارمزد ۴ درصد و بازپرداخت حداکثر ۴۸ ماهه اعلام شده است.</p><div class="detail-table-wrap"><table class="detail-table"><tbody><tr><th>نوع تسهیلات</th><td>قرض‌الحسنه</td></tr><tr><th>سقف اشخاص حقیقی</th><td>۳ میلیارد ریال (۳۰۰ میلیون تومان)</td></tr><tr><th>سقف اشخاص حقوقی</th><td>۷٫۵ میلیارد ریال (۷۵۰ میلیون تومان)</td></tr><tr><th>کارمزد</th><td>۴ درصد</td></tr><tr><th>حداکثر بازپرداخت</th><td>۴۸ ماه</td></tr><tr><th>مبنای امتیاز</th><td>میانگین موجودی حساب و ضوابط طرح</td></tr></tbody></table></div><p class="detail-warning">این اطلاعات جایگزین بخشنامه جاری نیست. رحمت ۴ جدیدتر از رحمت ۳ است؛ جزئیات جدول ضرایب و امکان افتتاح حساب را حضوری استعلام کنید.</p>`},
-    {id:'static-rahmat3',title:'طرح رحمت ۳',description:'نسخه پیشین طرح قرض‌الحسنه رحمت؛ برای اطلاع و مقایسه سوابق طرح درج شده و فعال بودن آن باید بررسی شود.',statusLabel:'نسخه پیشین؛ وضعیت فعلی نامشخص',maxAmount:'طبق ضوابط دوره اجرا',rate:'۴٪ کارمزد (گزارش‌شده)',months:48,validity:'صرفاً با استعلام باجه',detail:`<p>طرح رحمت ۳ از نسخه‌های پیشین تسهیلات قرض‌الحسنه پست‌بانک بود و بر اساس میانگین حساب و مدت سپرده‌گذاری امتیاز تسهیلات ایجاد می‌کرد. در اطلاعیه‌های بعدی، طرح رحمت ۴ به‌عنوان نسخه به‌روزشده معرفی شده است.</p><div class="detail-table-wrap"><table class="detail-table"><tbody><tr><th>نوع</th><td>قرض‌الحسنه</td></tr><tr><th>مبنای محاسبه</th><td>میانگین حساب و مدت سپرده‌گذاری</td></tr><tr><th>کارمزد گزارش‌شده</th><td>۴ درصد</td></tr><tr><th>وضعیت</th><td>فعال بودن نسخه ۳ تأیید نشده؛ نسخه ۴ نیز معرفی شده است.</td></tr></tbody></table></div><p class="detail-warning">به دلیل جایگزینی/به‌روزرسانی طرح، سقف و جدول ضرایب رحمت ۳ را بدون بخشنامه معتبر جاری نمی‌توان قطعی دانست.</p>`},
-    {id:'static-hasanat',title:'طرح حسنات',description:'تسهیلات قرض‌الحسنه مبتنی بر سپرده‌گذاری؛ مبلغ نهایی به مدت سپرده و ضریب بازپرداخت وابسته است.',statusLabel:'نیازمند استعلام شرایط جاری',maxAmount:'تا ۳۰۰ میلیون (حقیقی)',rate:'۴٪ (اطلاعات منتشرشده)',months:'۶ تا ۴۸',validity:'نیازمند تأیید باجه',detail:`<p>در اطلاعات منتشرشده درباره طرح حسنات، تسهیلات بر پایه سپرده‌گذاری در حساب قرض‌الحسنه و ضرایب مدت سپرده‌گذاری/بازپرداخت معرفی شده است.</p><div class="detail-table-wrap"><table class="detail-table"><tbody><tr><th>نوع حساب</th><td>قرض‌الحسنه</td></tr><tr><th>سقف اعلام‌شده حقیقی</th><td>تا ۳۰۰ میلیون تومان</td></tr><tr><th>سقف اعلام‌شده حقوقی</th><td>تا ۷۵۰ میلیون تومان</td></tr><tr><th>نرخ/کارمزد منتشرشده</th><td>۴ درصد؛ جزئیات قرارداد باید استعلام شود</td></tr><tr><th>مدت بازپرداخت گزارش‌شده</th><td>۶ تا ۴۸ ماه</td></tr><tr><th>سپرده‌گذاری گزارش‌شده</th><td>۱ تا ۱۲ ماه</td></tr></tbody></table></div><img class="scheme-poster" src="assets/hasanat.jpg" alt="اطلاعیه تصویری طرح حسنات"><p class="detail-warning">اطلاعات و جدول ضرایب تصویر ممکن است مربوط به نسخه قبلی طرح باشد؛ ارقام و امکان ثبت‌نام را پیش از اقدام از باجه استعلام کنید.</p>`},
-    {id:'static-chakameh',title:'طرح چکامه',description:'طرح اعتباری ویژه فعالان اقتصادی دارای چک‌های واگذاری و وصول‌شده؛ دارای ضوابط سپرده و میانگین حساب.',statusLabel:'مهلت اعلام‌شده تا پایان آبان ۱۴۰۵',maxAmount:'متناسب با چک‌ها و میانگین حساب',rate:'۱۶٪، ۱۹٪ و ۲۳٪',months:'۶ تا ۳۶',validity:'مهلت اولیه اعلام‌شده سپری شده',detail:`<p>طرح چکامه برای حمایت از فعالان اقتصادی دارای چک‌های ناشی از فروش کالا و خدمات معرفی شد. امتیاز بر اساس تعداد و مبلغ چک‌های واگذاری و نقدشده و میانگین حساب محاسبه می‌شد.</p><div class="detail-table-wrap"><table class="detail-table"><tbody><tr><th>مخاطبان</th><td>اشخاص حقیقی و حقوقی فعال اقتصادی</td></tr><tr><th>شرط مهم</th><td>چک‌های واگذاری و وصول‌شده در شعب/باجه‌های پست‌بانک و میانگین حساب</td></tr><tr><th>نرخ‌های اعلامی</th><td>۱۶٪، ۱۹٪ و ۲۳٪ متناسب با مدت سپرده‌گذاری و بازپرداخت</td></tr><tr><th>سرمایه در گردش</th><td>مرابحه/خرید دین؛ تسویه یکجا در دوره‌های ۳، ۶ یا ۹ ماهه</td></tr><tr><th>سایر تسهیلات</th><td>اقساط ماهانه ۶ تا ۳۶ ماه</td></tr><tr><th>بازه اجرای اعلام‌شده</th><td>از اول اردیبهشت تا پایان آبان ۱۴۰۵</td></tr></tbody></table></div><img class="scheme-poster" src="assets/chakameh.jpg" alt="تصویر طرح چکامه"><p class="detail-warning">بازه اجرای اولیه اعلام‌شده پایان یافته است. ادامه یا تمدید طرح را از باجه استعلام کنید؛ تصویر پیوست نسخه ارسالی شماست و ممکن است کیفیت/جزئیات کامل بخشنامه را نداشته باشد.</p>`}
-  ];
+  function loanTableRows(x){
+    const rows=[];
+    if(Array.isArray(x.tableRows)){
+      x.tableRows.forEach(row=>{
+        if(Array.isArray(row)&&row.length>=2) rows.push([String(row[0]),String(row[1])]);
+        else if(row&&typeof row==='object') rows.push([String(row.label||row.title||'جزئیات'),String(row.value??row.text??'—')]);
+      });
+    }else if(typeof x.tableRows==='string'){
+      x.tableRows.split(/\r?\n/).forEach(line=>{const p=line.split('|');if(p.length>=2&&p[0].trim())rows.push([p[0].trim(),p.slice(1).join('|').trim()]);});
+    }
+    const add=(label,value)=>{if(value!==undefined&&value!==null&&String(value).trim()!=='')rows.push([label,String(value)]);};
+    const title=String(x.title||'').replace(/\s/g,'').toLowerCase();
+    if(!rows.length && (title.includes('رحمت۴')||title.includes('رحمت4'))){
+      add('سقف تسهیلات حقیقی','تا ۳ میلیارد ریال');
+      add('سقف تسهیلات حقوقی','تا ۷٫۵ میلیارد ریال');
+      add('کارمزد','۴ درصد');
+      add('حداکثر بازپرداخت','۴۸ ماه');
+      add('مبنای دریافت','سپرده‌گذاری در حساب قرض‌الحسنه رحمت ۴؛ میزان تسهیلات متناسب با مدت سپرده‌گذاری');
+      add('زمان اعلام اجرا','از ۱ مرداد ۱۴۰۵');
+    }else if(!rows.length && title.includes('چگامه')){
+      add('گروه مشمول','اشخاص حقیقی و حقوقی فعال اقتصادی دارای چک واگذارشده نزد شعب و باجه‌های پست بانک');
+      add('نرخ سود سپرده‌گذاری ۱ تا ۳ ماه','۲۳ درصد');
+      add('نرخ سود سپرده‌گذاری ۴ تا ۹ ماه','۱۹ درصد');
+      add('نرخ سود سپرده‌گذاری ۱۰ تا ۱۲ ماه','۱۶ درصد');
+      add('بازپرداخت مرابحه','۶، ۱۲، ۲۴ یا ۳۶ ماه');
+      add('سرمایه در گردش','بازپرداخت ۳، ۶ یا ۹ ماه');
+      add('سقف مبلغ','در گزارش منتشرشده مشخص نشده؛ استعلام از باجه');
+    }else if(!rows.length && title.includes('نیکان')){
+      add('سقف فردی منتشرشده','تا ۵۰۰ میلیون ریال');
+      add('نرخ کارمزد','۴ درصد');
+      add('مبنای تخصیص','۵ درصد رشد منابع حساب‌های قرض‌الحسنه جاری و پس‌انداز اشخاص حقیقی باجه');
+      add('دوره‌های منابع','۲ دوره شش‌ماهه');
+      add('مدت بازپرداخت','برای شرایط جاری از باجه استعلام شود');
+    }
+    if(!rows.length){
+      add('سقف تسهیلات',x.maxAmount?fmt(x.maxAmount)+' تومان':'در اطلاعات ثبت‌شده مشخص نشده');
+      add('نرخ سود / کارمزد',x.rate!==undefined&&x.rate!==null&&x.rate!==''?x.rate+'٪':'طبق ضوابط طرح / استعلام از باجه');
+      add('مدت بازپرداخت',x.months?x.months+' ماه':'طبق ضوابط طرح / استعلام از باجه');
+      add('وضعیت طرح',x.validity||x.statusLabel||'نیازمند استعلام از باجه');
+    }else{
+      add('وضعیت طرح',x.validity||x.statusLabel||'شرایط روز را از باجه استعلام کنید');
+    }
+    return rows;
+  }
+    function loanTableHtml(x){
+    const rows=loanTableRows(x);
+    const title=String(x.title||'').replace(/\s/g,'').toLowerCase();
+    let source='';
+    if(x.sourceUrl) source=`<small class="loan-source-link">منبع اطلاعات طرح: <a href="${esc(x.sourceUrl)}" target="_blank" rel="noopener noreferrer">مشاهده منبع</a></small>`;
+    else if(title.includes('رحمت۴')||title.includes('رحمت4'))source='<small class="loan-source-link">منبع اطلاع‌رسانی: <a href="https://tejaratgardan.ir/%D8%B1%D9%88%D9%86%D9%85%D8%A7%DB%8C%DB%8C-%D8%A7%D8%B2-%D8%B7%D8%B1%D8%AD-%D8%AA%D8%B3%D9%87%DB%8C%D9%84%D8%A7%D8%AA-%D9%82%D8%B1%D8%B6%D8%A7%D9%84%D8%AD%D8%B3%D9%86%D9%87-%DB%B3-%D9%88/" target="_blank" rel="noopener">گزارش روابط عمومی پست بانک ایران</a></small>';
+    else if(title.includes('چگامه'))source='<small class="loan-source-link">منبع اطلاعات: <a href="https://armaneghtesadi.com/966080/1405/03/06/" target="_blank" rel="noopener">گزارش شرایط طرح چگامه</a></small>';
+    else if(title.includes('نیکان'))source='<small class="loan-source-link">منبع اطلاعات: <a href="https://tejaratgardan.ir/%D9%85%D8%A8%D9%84%D8%BA-%D8%AA%D8%B3%D9%87%DB%8C%D9%84%D8%A7%D8%AA-%D9%82%D8%B1%D8%B6-%D8%A7%D9%84%D8%AD%D8%B3%D9%86%D9%87-%D8%B7%D8%B1%D8%AD-%D9%86%DB%8C%DA%A9%D8%A7%D9%86-%D9%BE%D8%B3%D8%AA-%D8%A8/" target="_blank" rel="noopener">اطلاعیه‌های منتشرشده درباره طرح نیکان</a></small>';
+    return `<div class="loan-table-wrap"><table class="loan-details-table"><tbody>${rows.map(r=>`<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table></div>${source}`;
+  }
   function renderLoans(items){
     const grid=$('loanGrid');if(!grid)return;
     const q=($('loanSearch')?.value||'').trim().toLowerCase();
-    const all=[...STATIC_LOANS,...items];
-    const filtered=all.filter(x=>(x.title||'').toLowerCase().includes(q)||(x.description||'').toLowerCase().includes(q));
-    if(!filtered.length){grid.innerHTML='<div class="empty-state">طرحی با این عنوان پیدا نشد.</div>';return;}
-    grid.innerHTML=filtered.map(x=>`<article class="loan-card"><span class="status-tag">${esc(x.statusLabel||'نیازمند استعلام')}</span><h3>${esc(x.title||'طرح تسهیلاتی')}</h3><p>${esc(x.description||'برای اطلاع از شرایط این طرح به باجه مراجعه کنید.')}</p><div class="loan-meta"><div><small>سقف اعلامی</small><b>${typeof x.maxAmount==='number'?fmt(x.maxAmount)+' تومان':esc(x.maxAmount||'استعلام از باجه')}</b></div><div><small>نرخ / کارمزد</small><b>${esc(x.rate??'استعلام از باجه')}${typeof x.rate==='number'?'٪':''}</b></div><div><small>بازپرداخت</small><b>${esc(x.months||'طبق ضوابط طرح')}${typeof x.months==='number'?' ماه':''}</b></div><div><small>وضعیت</small><b>${esc(x.validity||'نیازمند تأیید باجه')}</b></div></div><button type="button" data-loan="${esc(x.id)}">مشاهده شرایط و جدول ←</button></article>`).join('');
+    const filtered=items.filter(x=>(x.title||'').toLowerCase().includes(q)||(x.description||'').toLowerCase().includes(q));
+    if(!filtered.length){grid.innerHTML='<div class="empty-state">در حال حاضر طرحی برای نمایش ثبت نشده است. برای دریافت شرایط روز به باجه مراجعه کنید.</div>';return;}
+    grid.innerHTML=filtered.map(x=>`<article class="loan-card">${x.image?`<img class="loan-plan-image" src="${esc(x.image)}" alt="${esc(x.title)}" loading="lazy">`:''}<span class="status-tag">${esc(x.statusLabel||'نیازمند استعلام')}</span><h3>${esc(x.title||'طرح تسهیلاتی')}</h3><p>${esc(x.description||'برای اطلاع از شرایط این طرح به باجه مراجعه کنید.')}</p>${loanTableHtml(x)}<button type="button" data-loan="${esc(x.id)}">مشاهده شرایط و مدارک ←</button></article>`).join('');
     grid.querySelectorAll('[data-loan]').forEach(b=>b.addEventListener('click',()=>{
-      const x=all.find(v=>v.id===b.dataset.loan);if(!x)return;
-      if(x.detail){showModal(x.title||'جزئیات طرح',x.detail);return;}
+      const x=loans.find(v=>v.id===b.dataset.loan);if(!x)return;
       const docs=Array.isArray(x.documents)?x.documents:[];
-      showModal(x.title||'جزئیات طرح',`<p>${esc(x.description||'')}</p><ul>${docs.map(d=>`<li>${esc(d)}</li>`).join('')||'<li>مدارک اختصاصی را از باجه استعلام کنید.</li>'}</ul><p><b>نکته:</b> اطلاعات این صفحه قطعی یا تعهدآور نیست؛ شرایط نهایی را با باجه بررسی کنید.</p>`);
+      showModal(x.title||'جزئیات طرح',`${x.image?`<img class="loan-modal-image" src="${esc(x.image)}" alt="${esc(x.title)}">`:''}${x.description?`<p>${esc(x.description)}</p>`:''}${loanTableHtml(x)}<h4 class="loan-docs-title">مدارک و توضیحات تکمیلی</h4><ul>${docs.map(d=>`<li>${esc(d)}</li>`).join('')||'<li>مدارک اختصاصی را از باجه استعلام کنید.</li>'}</ul><p class="loan-source-note"><b>توجه:</b> شرایط و ظرفیت پرداخت ممکن است تغییر کند؛ پیش از اقدام، جزئیات نهایی را از باجه استعلام کنید.</p>`);
     }));
   }
   function renderNews(items){const el=$('newsList');if(!el)return;if(!items.length){el.innerHTML='<div class="empty-state">هنوز اطلاعیه‌ای منتشر نشده است.</div>';return;}el.innerHTML=items.map(x=>`<article class="news-card"><time>${esc(x.dateLabel||'اطلاعیه باجه')}</time><h3>${esc(x.title||'اطلاعیه')}</h3><p>${esc(x.body||'')}</p></article>`).join('');}
   function renderCall(x){const a=$('callLink');if(!a)return;const raw=String(x.phone||'').replace(/[\u06F0-\u06F9]/g,d=>d.charCodeAt(0)-0x06F0).replace(/[\u0660-\u0669]/g,d=>d.charCodeAt(0)-0x0660);const num=raw.replace(/[^\d+]/g,'');if(num.replace(/\D/g,'').length>=5){a.href='tel:'+num;a.classList.remove('hidden');}else{a.removeAttribute('href');a.classList.add('hidden');}}
-  function renderBranch(x){const fixed={address:'اردبیل، ۱۸ کیلومتری جاده خلخال، ورودی روستای کرگان',phone:'09147092466',hours:'۸:۰۰ الی ۱۳:۰۰',lat:38.1117332,lng:48.4758130};x={...x,...fixed};renderCall(x);$('branchAddress').textContent=x.address;$('branchPhone').textContent=x.phone;$('branchHours').textContent=x.hours;const hasCoords=true;$('mapHint').textContent=hasCoords?'موقعیت ثبت‌شده باجه؛ برای بازکردن نقشه کلیک کنید.':'موقعیت دقیق پس از ثبت توسط مدیر نمایش داده می‌شود.';const link=hasCoords?`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.lat+','+x.lng)}`:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.address||'Post Bank Korgan');$('mapLink').href=link;const tg=$('telegramChannelLink');if(tg){const url=String(x.telegramLink||'').trim();if(/^https?:\/\/(t\.me|telegram\.me)\//i.test(url)){tg.href=url;tg.classList.remove('hidden');}else{tg.removeAttribute('href');tg.classList.add('hidden');}}}
+  function renderBranch(x){
+    const fixed={...BRANCH_PUBLIC};
+    renderCall(fixed);
+    $('branchAddress').textContent=fixed.address;
+    $('branchPhone').textContent='۰۹۱۴۷۰۹۲۴۶۶';
+    $('branchHours').textContent=fixed.hours;
+    // The screenshot pin is not present in the current upload. Use the exact written address
+    // as a searchable map destination rather than inventing precise coordinates.
+    const mapQuery='پست بانک باجه کرگان، اردبیل، ۱۸ کیلومتری جاده خلخال، ورودی روستای کرگان';
+    $('mapHint').textContent='اردبیل، ۱۸ کیلومتری جاده خلخال، ورودی روستای کرگان';
+    $('mapLink').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(mapQuery);
+    const setChannel=(id,value)=>{const el=$(id);if(!el)return;el.href=value;el.classList.remove('hidden');};
+    setChannel('rubikaChannelLink',fixed.rubikaLink);
+    setChannel('baleChannelLink',fixed.baleLink);
+    const telegram=$('telegramChannelLink');if(telegram)telegram.classList.add('hidden');
+  }
   function renderProfile(){const info=$('profileInfo'),inBtn=$('googleSignIn'),outBtn=$('googleSignOut'),ic=document.querySelector('.profile-icon');if(!info)return;if(currentUser){info.textContent=`واردشده: ${currentUser.displayName||''} ${currentUser.email?'('+currentUser.email+')':''}`.trim();inBtn?.classList.add('hidden');outBtn?.classList.remove('hidden');if(ic&&currentUser.photoURL){ic.textContent='';const im=document.createElement('img');im.src=currentUser.photoURL;im.alt='تصویر حساب';im.referrerPolicy='no-referrer';im.onerror=()=>{ic.textContent='◎';};ic.appendChild(im);}}else{info.textContent='هنوز وارد نشده‌اید.';inBtn?.classList.remove('hidden');outBtn?.classList.add('hidden');if(ic)ic.textContent='◎';}}
   async function signIn(){if(!auth){toast('ابتدا تنظیمات Firebase را در firebase-config.js کامل کنید.');return;}try{const p=new firebase.auth.GoogleAuthProvider();await auth.signInWithPopup(p);}catch(e){console.error(e);if(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request')return;if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'){try{await auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());return;}catch(_){}}toast(e.code==='auth/unauthorized-domain'?'دامنه سایت در Authorized domains فایربیس ثبت نشده است.':e.code==='auth/network-request-failed'?'برای وارد شدن با اکانت گوگل فیلترشکن خود را روشن کنید.':'ورود با گوگل انجام نشد: '+(e.message||e.code));}}
   function calc(silent){const aRaw=$('calcAmount').value,rRaw=$('calcRate').value,mRaw=$('calcMonths').value;const amount=Number(aRaw),rate=Number(rRaw),months=Math.floor(Number(mRaw));if(aRaw===''||rRaw===''||mRaw===''||!(amount>0)||!(rate>=0&&rate<=100)||!(months>0&&months<=600)){['monthlyResult','totalResult','interestResult'].forEach(id=>{$(id).textContent='—';});if(!silent)toast('مبلغ، نرخ و مدت معتبر وارد کنید.');return;}const r=rate/1200;const monthly=r===0?amount/months:amount*r/(1-Math.pow(1+r,-months));$('monthlyResult').textContent=fmt(monthly)+' تومان';$('totalResult').textContent=fmt(monthly*months)+' تومان';$('interestResult').textContent=fmt(monthly*months-amount)+' تومان';}

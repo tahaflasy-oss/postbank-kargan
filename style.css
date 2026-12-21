@@ -67,3 +67,32 @@ body.modal-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 
 .seo-guide{padding-top:62px;padding-bottom:62px}.seo-guide-card{background:#fff;border:1px solid var(--line);border-radius:19px;padding:26px 30px;box-shadow:var(--shadow)}.seo-guide-card h3{color:var(--deep);font-size:16px;margin:17px 0 6px}.seo-guide-card h3:first-child{margin-top:0}.seo-guide-card p{color:#53675b;font-size:12px;line-height:2.35;margin:0 0 12px}.seo-guide-card strong{color:var(--deep)}.seo-guide-card p a{color:var(--green);font-weight:700;text-decoration:underline;text-underline-offset:3px}.seo-guide-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.seo-guide-links a{background:var(--mint);color:var(--deep);border:1px solid #d5eadc;border-radius:10px;padding:8px 12px;font-size:11px;font-weight:700}.seo-guide-links a:hover{background:#d9f0e2}@media(max-width:760px){.seo-guide-card{padding:20px 17px}.seo-guide-card h3{font-size:14px}.seo-guide-card p{font-size:11px}}
+
+
+/* Polished touch behavior and scheme detail components */
+html,body,a,button,input{ -webkit-tap-highlight-color: transparent; }
+button,.btn,.bottom-nav a,.main-nav a{touch-action:manipulation}
+button:active,.btn:active,.bottom-nav a:active{transform:translateY(1px);filter:brightness(.96)}
+.profile-icon{display:flex;align-items:center;justify-content:center;text-align:center;line-height:1; padding:0}
+.profile-icon img{display:block;margin:auto}
+.official-loan-note{margin-top:10px!important;padding:10px 13px;border-right:3px solid var(--green);border-radius:10px;background:#edf7f0;color:var(--deep)!important;font-size:12px!important;font-weight:700}
+.detail-table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:13px}
+.detail-table{width:100%;border-collapse:collapse;min-width:290px;font-size:12px;background:#fff}
+.detail-table th,.detail-table td{padding:11px 12px;text-align:right;border-bottom:1px solid var(--line);vertical-align:top}
+.detail-table th{width:38%;background:#eef7f1;color:var(--deep);font-weight:800}
+.detail-table tr:last-child th,.detail-table tr:last-child td{border-bottom:0}
+.detail-warning{padding:12px 14px;border-radius:12px;background:#fff8e9;color:#75551a;font-size:12px}
+.scheme-poster{display:block;width:100%;height:auto;max-height:720px;object-fit:contain;margin:16px auto;border:1px solid var(--line);border-radius:14px;background:#f7faf8}
+.rate-reference-card{display:grid;grid-template-columns: minmax(220px,.8fr) minmax(260px,1.2fr);gap:22px;align-items:center;margin-top:30px;padding:22px;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.rate-reference-card h3{color:var(--deep);margin:5px 0 8px}
+.rate-reference-card p{color:var(--muted);font-size:12px}
+.rate-reference-card img{display:block;width:100%;height:auto;max-height:560px;object-fit:contain;border-radius:12px}
+.social-links{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.social-link{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.social-logo{width:27px;height:27px;display:inline-grid;place-items:center;border-radius:9px;color:#fff;font-weight:900;font-size:14px}
+.rubika-link .social-logo{background:linear-gradient(135deg,#7c4dff,#ec407a)}
+.bale-link .social-logo{background:#21a366}
+@media(max-width:700px){.rate-reference-card{grid-template-columns:1fr;padding:16px}.rate-reference-card img{max-height:480px}.loan-grid{grid-template-columns:1fr}}
+
+body.home .profile-btn{align-items:center;justify-content:center;line-height:1;}
+body.home .profile-btn svg{display:block;flex:0 0 18px;margin:0;}

@@ -189,11 +189,17 @@
     const q=($('loanSearch')?.value||'').trim().toLowerCase();
     const filtered=items.filter(x=>(x.title||'').toLowerCase().includes(q)||(x.description||'').toLowerCase().includes(q));
     if(!filtered.length){grid.innerHTML='<div class="empty-state">در حال حاضر طرحی برای نمایش ثبت نشده است. برای دریافت شرایط روز به باجه مراجعه کنید.</div>';return;}
-    grid.innerHTML=filtered.map(x=>`<article class="loan-card">${x.image?`<img class="loan-plan-image" src="${esc(x.image)}" alt="${esc(x.title)}" loading="lazy">`:''}<span class="status-tag">${esc(x.statusLabel||'نیازمند استعلام')}</span><h3>${esc(x.title||'طرح تسهیلاتی')}</h3><p>${esc(x.description||'برای اطلاع از شرایط این طرح به باجه مراجعه کنید.')}</p>${loanTableHtml(x)}<button type="button" data-loan="${esc(x.id)}">مشاهده شرایط و مدارک ←</button></article>`).join('');
+    grid.innerHTML=filtered.map(x=>`<article class="loan-card"><span class="status-tag">${esc(x.statusLabel||'نیازمند استعلام')}</span><h3>${esc(x.title||'طرح تسهیلاتی')}</h3><p>${esc(x.description||'برای اطلاع از شرایط این طرح به باجه مراجعه کنید.')}</p>${loanTableHtml(x)}<button type="button" data-loan="${esc(x.id)}">مشاهده شرایط و مدارک ←</button></article>`).join('');
     grid.querySelectorAll('[data-loan]').forEach(b=>b.addEventListener('click',()=>{
-      const x=loans.find(v=>v.id===b.dataset.loan);if(!x)return;
+      const x=loans.find(v=>String(v.id)===String(b.dataset.loan));if(!x)return;
       const docs=Array.isArray(x.documents)?x.documents:[];
-      showModal(x.title||'جزئیات طرح',`${x.image?`<img class="loan-modal-image" src="${esc(x.image)}" alt="${esc(x.title)}">`:''}${x.description?`<p>${esc(x.description)}</p>`:''}${loanTableHtml(x)}<h4 class="loan-docs-title">مدارک و توضیحات تکمیلی</h4><ul>${docs.map(d=>`<li>${esc(d)}</li>`).join('')||'<li>مدارک اختصاصی را از باجه استعلام کنید.</li>'}</ul><p class="loan-source-note"><b>توجه:</b> شرایط و ظرفیت پرداخت ممکن است تغییر کند؛ پیش از اقدام، جزئیات نهایی را از باجه استعلام کنید.</p>`);
+      const details = `${x.description?`<p class="loan-modal-description">${esc(x.description)}</p>`:''}
+        <h4 class="loan-docs-title">جدول شرایط و مشخصات طرح</h4>
+        ${loanTableHtml(x)}
+        <h4 class="loan-docs-title">مدارک و توضیحات تکمیلی</h4>
+        <ul class="loan-docs-list">${docs.map(d=>`<li>${esc(d)}</li>`).join('')||'<li>مدارک هویتی، شغلی و تضامین موردنیاز با توجه به ضوابط طرح؛ فهرست نهایی را از باجه دریافت کنید.</li>'}</ul>
+        <p class="loan-source-note"><b>توجه:</b> شرایط، سقف پرداخت و مدارک ممکن است با بخشنامه‌های جدید تغییر کند. پیش از اقدام، جزئیات نهایی را از باجه پست بانک کرگان استعلام کنید.</p>`;
+      showModal(x.title||'جزئیات طرح',details);
     }));
   }
   function renderNews(items){const el=$('newsList');if(!el)return;if(!items.length){el.innerHTML='<div class="empty-state">هنوز اطلاعیه‌ای منتشر نشده است.</div>';return;}el.innerHTML=items.map(x=>`<article class="news-card"><time>${esc(x.dateLabel||'اطلاعیه باجه')}</time><h3>${esc(x.title||'اطلاعیه')}</h3><p>${esc(x.body||'')}</p></article>`).join('');}
@@ -204,11 +210,10 @@
     $('branchAddress').textContent=fixed.address;
     $('branchPhone').textContent='۰۹۱۴۷۰۹۲۴۶۶';
     $('branchHours').textContent=fixed.hours;
-    // The screenshot pin is not present in the current upload. Use the exact written address
-    // as a searchable map destination rather than inventing precise coordinates.
-    const mapQuery='پست بانک باجه کرگان، اردبیل، ۱۸ کیلومتری جاده خلخال، ورودی روستای کرگان';
-    $('mapHint').textContent='اردبیل، ۱۸ کیلومتری جاده خلخال، ورودی روستای کرگان';
-    $('mapLink').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(mapQuery);
+    // Exact Google Maps dropped-pin coordinates supplied for the branch.
+    const mapCoordinates='38.1117332,48.4758130';
+    $('mapHint').textContent='مختصات دقیق باجه: 38.1117332, 48.4758130';
+    $('mapLink').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(mapCoordinates);
     const setChannel=(id,value)=>{const el=$(id);if(!el)return;el.href=value;el.classList.remove('hidden');};
     setChannel('rubikaChannelLink',fixed.rubikaLink);
     setChannel('baleChannelLink',fixed.baleLink);

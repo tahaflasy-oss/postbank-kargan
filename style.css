@@ -118,3 +118,16 @@ body.home .profile-btn .pt{margin:0;}
 .social-logo img{width:100%;height:100%;object-fit:contain;border-radius:inherit;background:#fff}
 .loan-plan-image{display:block;width:100%;max-height:250px;object-fit:contain;background:#f7faf8;border-radius:13px;margin:12px 0 16px}
 .loan-modal-image{display:block;width:100%;max-height:420px;object-fit:contain;background:#f7faf8;border-radius:14px;margin:8px 0 18px}
+
+/* Loan details dialog: readable, scrollable and mobile-friendly */
+#detailModal .modal{direction:rtl;text-align:right}
+#detailModal .loan-table-wrap{width:100%;overflow-x:auto;margin:12px 0 16px;border:1px solid var(--line);border-radius:14px}
+#detailModal .loan-details-table{width:100%;min-width:300px;border-collapse:collapse}
+#detailModal .loan-details-table th,#detailModal .loan-details-table td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;font-size:12px;line-height:1.9}
+#detailModal .loan-details-table th{width:38%;background:#f0f7f2;color:var(--deep);font-weight:700}
+#detailModal .loan-details-table tr:last-child th,#detailModal .loan-details-table tr:last-child td{border-bottom:0}
+#detailModal .loan-docs-title{color:var(--deep);margin:18px 0 8px;font-size:14px}
+#detailModal .loan-docs-list{padding-right:22px;line-height:2}
+#detailModal .loan-source-note{background:#fff8e8;border-radius:12px;padding:12px;line-height:1.9}
+#detailModal .loan-source-link{display:block;padding:8px 12px}
+@media(max-width:600px){#detailModal.modal-backdrop{padding:10px}#detailModal .modal{padding:18px 14px;max-height:88vh;width:100%}#detailModal .loan-details-table th,#detailModal .loan-details-table td{padding:9px;font-size:11px}}

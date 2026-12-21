@@ -12,6 +12,20 @@
     rubikaLink: 'https://rubika.ir/postpankkergan',
     baleLink: 'https://ble.ir/Postban_kargan'
   };
+  const DEFAULT_NOTICES = [
+    {
+      id: 'notice-site-launch',
+      dateLabel: 'اطلاعیه باجه کرگان',
+      title: 'راه‌اندازی وب‌سایت اطلاع‌رسانی پست بانک باجه کرگان',
+      body: 'با هدف دسترسی آسان‌تر اهالی روستای کرگان و مراجعه‌کنندگان به اطلاعات باجه، وب‌سایت اطلاع‌رسانی پست بانک باجه کرگان راه‌اندازی شد. در این وب‌سایت می‌توانید نشانی و موقعیت مکانی باجه، شماره تماس و ساعات کاری، راه‌های ارتباطی، اطلاعیه‌ها و اطلاعات معرفی طرح‌های تسهیلاتی را مشاهده کنید. همچنین جدول‌ها و توضیحات طرح‌ها برای آشنایی اولیه در دسترس قرار گرفته‌اند. این وب‌سایت صرفاً جنبه اطلاع‌رسانی دارد و به‌منزله درگاه رسمی انجام عملیات بانکی، ثبت درخواست تسهیلات یا تأیید نهایی شرایط وام نیست؛ برای دریافت اطلاعات قطعی و انجام امور بانکی، به باجه مراجعه کنید یا از مجاری رسمی بانک استعلام بگیرید.'
+    },
+    {
+      id: 'notice-yalda',
+      dateLabel: 'ویژه شب یلدا',
+      title: 'شب یلدا؛ آیین دیرینه ایرانیان',
+      body: 'شب یلدا یا شب چله، واپسین شب پاییز و بلندترین شب سال است که از غروب آخرین روز پاییز تا طلوع نخستین روز زمستان ادامه دارد. این آیین کهن در فرهنگ ایرانی نمادی از گردهمایی، همدلی، مهرورزی و امید به روشنایی پس از طولانی‌ترین تاریکی سال به شمار می‌رود. خانواده‌ها و دوستان در این شب کنار یکدیگر جمع می‌شوند، با خواندن شعر و داستان، گفت‌وگو و یادآوری خاطرات، لحظات خوشی می‌سازند و خوراکی‌هایی مانند هندوانه، انار و آجیل را با هم تقسیم می‌کنند. در بسیاری از خانواده‌ها فال حافظ نیز بخشی از این رسم دلنشین است. یلدا فرصتی برای پاسداشت پیوندهای خانوادگی، احترام به فرهنگ و سنت‌های ایرانی و زنده نگه‌داشتن آیین‌هایی است که نسل به نسل منتقل شده‌اند. فرارسیدن شب یلدا را به همه ایرانیان تبریک می‌گوییم و برای همگان شبی سرشار از آرامش، شادی و مهربانی آرزو داریم.'
+    }
+  ];
   const DEFAULT_LOAN_PLANS = [
     {id:'static-hasanat',image:'assets/hasanat.jpg',title:'طرح حسنات',statusLabel:'جزئیات نهایی نیازمند استعلام',description:'تسهیلات قرض‌الحسنه با اتکا به سپرده‌گذاری و میانگین حساب؛ مبلغ نهایی به مدت سپرده‌گذاری، دوره بازپرداخت و ضوابط اعتباری بستگی دارد.',tableRows:[
       {label:'نوع تسهیلات',value:'قرض‌الحسنه'},
@@ -202,7 +216,18 @@
       showModal(x.title||'جزئیات طرح',details);
     }));
   }
-  function renderNews(items){const el=$('newsList');if(!el)return;if(!items.length){el.innerHTML='<div class="empty-state">هنوز اطلاعیه‌ای منتشر نشده است.</div>';return;}el.innerHTML=items.map(x=>`<article class="news-card"><time>${esc(x.dateLabel||'اطلاعیه باجه')}</time><h3>${esc(x.title||'اطلاعیه')}</h3><p>${esc(x.body||'')}</p></article>`).join('');}
+  function renderNews(items){
+    const el=$('newsList');if(!el)return;
+    const all=[...DEFAULT_NOTICES,...(Array.isArray(items)?items:[])];
+    const seen=new Set();
+    const visible=all.filter(x=>{
+      const key=String(x.title||x.id||'').replace(/[\\s‌]/g,'').toLowerCase();
+      if(!key||seen.has(key))return false;
+      seen.add(key);return x.published!==false;
+    });
+    if(!visible.length){el.innerHTML='<div class="empty-state">هنوز اطلاعیه‌ای منتشر نشده است.</div>';return;}
+    el.innerHTML=visible.map(x=>`<article class="news-card"><time>${esc(x.dateLabel||'اطلاعیه باجه')}</time><h3>${esc(x.title||'اطلاعیه')}</h3><p>${esc(x.body||'')}</p></article>`).join('');
+  }
   function renderCall(x){const a=$('callLink');if(!a)return;const raw=String(x.phone||'').replace(/[\u06F0-\u06F9]/g,d=>d.charCodeAt(0)-0x06F0).replace(/[\u0660-\u0669]/g,d=>d.charCodeAt(0)-0x0660);const num=raw.replace(/[^\d+]/g,'');if(num.replace(/\D/g,'').length>=5){a.href='tel:'+num;a.classList.remove('hidden');}else{a.removeAttribute('href');a.classList.add('hidden');}}
   function renderBranch(x){
     const fixed={...BRANCH_PUBLIC};

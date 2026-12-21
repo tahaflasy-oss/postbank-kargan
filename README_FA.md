@@ -12,7 +12,7 @@
 ## ۱) تکمیل Firebase
 1. Firebase Console → Project settings → General → Your apps → برنامه وب `postbank-website`.
 2. SDK setup and configuration → Config را باز کنید.
-3. مقادیر `apiKey`, `messagingSenderId`, `appId` را در `firebase-config.js` جایگزین کنید. `projectId` باید `postbank-kargan` بماند.
+3. مقادیر `apiKey`, `messagingSenderId`, `appId` را در `firebase-config.js` جایگزین کنید. `projectId` باید مطابق پروژه فعال فعلی در `firebase-config.js` یعنی `postbank-1a228` باشد؛ آن را بدون بررسی پروژه در Firebase تغییر ندهید.
 4. Authentication → Settings → Authorized domains؛ دامنه GitHub Pages را پس از انتشار اضافه کنید (مثلاً `username.github.io`، نه `https://` و نه مسیر مخزن).
 5. Authentication → Sign-in method → Google باید Enabled باشد.
 6. Firestore → Rules؛ محتوای `firestore.rules` را منتشر کنید.

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#087a45"><title>دستیار هوشمند | پست بانک باجه کرگان</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="assistant-page.css">
+</head>
+<body class="assistant-page">
+<header class="assistant-top"><a class="assistant-back" href="index.html" aria-label="بازگشت به سایت">→</a><a class="assistant-brand" href="index.html"><img src="logo-1.png" alt=""><span><b>پست بانک باجه کرگان</b><small>دستیار هوشمند</small></span></a><button id="newChat" class="new-chat">＋ گفت‌وگوی جدید</button></header>
+<main class="chat-shell"><aside class="chat-aside"><div class="aside-mark">✦</div><h1>دستیار هوشمند</h1><p>یک دستیار هوش مصنوعی برای پاسخ به پرسش‌های شما؛ از پرسش‌های عمومی تا راهنمایی درباره محتوای این وب‌سایت.</p><div class="aside-note"><b>یادآوری</b><span>پاسخ‌های مربوط به شرایط نهایی خدمات بانکی را از باجه یا مراجع رسمی استعلام کنید.</span></div><a href="index.html" class="back-site">بازگشت به صفحه اصلی سایت</a></aside>
+<section class="chat-main" aria-label="گفت‌وگو با دستیار"><div id="chatMessages" class="chat-messages" aria-live="polite"><div class="welcome-card"><div class="welcome-orb">✦</div><span class="eyebrow">AI ASSISTANT</span><h2>سلام! چه سؤالی در ذهن دارید؟</h2><p>سؤالتان را بنویسید؛ من برای پاسخ‌گویی اینجا هستم.</p><div class="prompt-grid"><button type="button">هوش مصنوعی چطور کار می‌کند؟</button><button type="button">چطور اقساط وام را محاسبه کنم؟</button><button type="button">برای دریافت تسهیلات چه مدارکی لازم است؟</button></div></div></div>
+<form id="chatForm" class="chat-composer"><textarea id="chatInput" rows="1" placeholder="هر سؤالی دارید اینجا بنویسید…" aria-label="سؤال شما" maxlength="6000"></textarea><button id="sendButton" type="submit" aria-label="ارسال سؤال"><svg viewBox="0 0 24 24"><path d="M4 12 20 4l-5 16-3-6-8-2Z"/><path d="m12 14 8-10"/></svg></button><div class="composer-meta"><span>Enter برای ارسال · Shift + Enter برای خط جدید</span><span id="connectionStatus">آماده پاسخ‌گویی</span></div></form></section></main>
+<script src="ai-config.js"></script><script src="assistant-page.js"></script>
+</body></html>

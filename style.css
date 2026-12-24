@@ -4,9 +4,9 @@
 .bottom-nav{display:none}
 @media(max-width:760px){
 .bottom-nav{display:flex;position:fixed;z-index:30;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));height:64px;padding:0 6px;gap:2px;align-items:center;justify-content:space-between;border-radius:32px;background:rgba(6,69,46,.62);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.28);box-shadow:0 10px 30px rgba(0,40,25,.28);font-family:inherit}
-.bottom-nav a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:52px;border-radius:26px;color:#d7efe1;font-family:inherit;font-size:10px;font-weight:600;line-height:1.35;white-space:nowrap;transition:background .25s,color .25s,flex .25s;-webkit-tap-highlight-color:transparent}
+.bottom-nav a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:52px;border-radius:26px;color:#d7efe1;font-family:inherit;font-size:10px;font-weight:600;line-height:1.35;white-space:nowrap;transition:background .16s ease,color .16s ease;-webkit-tap-highlight-color:transparent}
 .bottom-nav svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.bottom-nav a.active{background:#fff;color:var(--green);flex:1.3}
+.bottom-nav a.active{background:#fff;color:var(--green)}
 body{padding-bottom:92px}
 .toast{bottom:92px}
 }
@@ -131,3 +131,5 @@ body.home .profile-btn .pt{margin:0;}
 #detailModal .loan-source-note{background:#fff8e8;border-radius:12px;padding:12px;line-height:1.9}
 #detailModal .loan-source-link{display:block;padding:8px 12px}
 @media(max-width:600px){#detailModal.modal-backdrop{padding:10px}#detailModal .modal{padding:18px 14px;max-height:88vh;width:100%}#detailModal .loan-details-table th,#detailModal .loan-details-table td{padding:9px;font-size:11px}}
+html{scroll-behavior:smooth;scroll-padding-top:82px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

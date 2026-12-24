@@ -1,0 +1,13 @@
+(()=>{'use strict';
+const $=id=>document.getElementById(id),messages=$('chatMessages'),form=$('chatForm'),input=$('chatInput'),send=$('sendButton'),status=$('connectionStatus');
+let history=[],busy=false;
+const endpoint=window.AI_ASSISTANT_CONFIG?.endpoint||'';
+function scroll(){messages.scrollTop=messages.scrollHeight}
+function add(text,role,extra=''){const el=document.createElement('div');el.className=`chat-message ${role} ${extra}`.trim();el.textContent=text;messages.append(el);scroll();return el}
+function clearWelcome(){messages.querySelector('.welcome-card')?.remove()}
+function setBusy(v){busy=v;send.disabled=v;input.disabled=v;status.textContent=v?'در حال دریافت پاسخ…':'آماده پاسخ‌گویی'}
+async function ask(text){if(!text||busy)return;clearWelcome();add(text,'user');history.push({role:'user',content:text});input.value='';input.style.height='';setBusy(true);const wait=document.createElement('div');wait.className='thinking';wait.innerHTML='<span class="thinking-dots"><i></i><i></i><i></i></span><span>در حال فکر کردن و آماده‌سازی پاسخ…</span>';messages.append(wait);scroll();
+try{if(!endpoint||endpoint.includes('YOUR-WORKER'))throw new Error('آدرس Cloudflare Worker هنوز در فایل ai-config.js تنظیم نشده است.');const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),60000);let response;try{response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-20)}),signal:controller.signal});}finally{clearTimeout(timer)}const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||`خطای سرور (${response.status})`);const answer=data.response||data.answer||data.result;if(!answer)throw new Error('پاسخی از سرویس دریافت نشد.');history.push({role:'assistant',content:answer});add(answer,'assistant');}catch(err){add(err.name==='AbortError'?'زمان پاسخ‌گویی تمام شد؛ دوباره تلاش کنید.':err.message,'assistant','error');}finally{wait.remove();setBusy(false);input.focus();}}
+form.addEventListener('submit',e=>{e.preventDefault();ask(input.value.trim())});input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,150)+'px'});input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});
+document.querySelector('.prompt-grid').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.textContent.trim())});$('newChat').addEventListener('click',()=>{history=[];messages.innerHTML='<div class="welcome-card"><div class="welcome-orb">✦</div><span class="eyebrow">AI ASSISTANT</span><h2>گفت‌وگوی تازه</h2><p>سؤال جدیدتان را بنویسید.</p></div>';input.value='';input.focus()});
+})();

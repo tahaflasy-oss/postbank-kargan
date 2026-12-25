@@ -3,6 +3,7 @@
   const $ = id => document.getElementById(id);
   const messagesEl = $("messages");
   const welcomeEl = $("welcome");
+  const chatScrollEl = $("chatScroll");
   const inputEl = $("input");
   const sendBtn = $("sendBtn");
   const newChatBtn = $("newChatBtn");
@@ -12,14 +13,34 @@
   let history = [];
   let busy = false;
 
+  /* ارتفاع واقعی قابل‌مشاهده (با کیبورد)؛ مانع پرش کادر ورودی */
+  function setAppHeight() {
+    const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    document.documentElement.style.setProperty("--app-h", h + "px");
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", setAppHeight);
+    window.visualViewport.addEventListener("scroll", setAppHeight);
+  }
+  window.addEventListener("orientationchange", () => setTimeout(setAppHeight, 120));
+  setAppHeight();
+
   const now = () => new Date().toLocaleTimeString("fa-IR", {hour:"2-digit", minute:"2-digit"});
   const botIcon = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12Z" fill="currentColor"/><circle cx="8.5" cy="12" r="1.3" fill="#007A4D"/><circle cx="12" cy="12" r="1.3" fill="#007A4D"/><circle cx="15.5" cy="12" r="1.3" fill="#007A4D"/></svg>';
 
+  /* فقط بخش پیام‌ها اسکرول می‌شود، نه کل صفحه */
   function scrollDown() {
-    requestAnimationFrame(() => window.scrollTo({top: document.body.scrollHeight, behavior:"smooth"}));
+    requestAnimationFrame(() => {
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    });
   }
+  function focusInput() {
+    try { inputEl.focus({preventScroll:true}); } catch (_) { inputEl.focus(); }
+  }
+
   function addUser(text) {
     welcomeEl.classList.add("hidden");
+    messagesEl.classList.remove("is-empty");
     const row = document.createElement("div");
     row.className = "row user";
     const bubble = document.createElement("div");
@@ -128,7 +149,7 @@
       addBot(message, true);
     } finally {
       setBusy(false);
-      inputEl.focus();
+      focusInput();
     }
   }
   function autoGrow() {
@@ -151,11 +172,12 @@
     if (busy) return;
     history = [];
     messagesEl.innerHTML = "";
+    messagesEl.classList.add("is-empty");
     welcomeEl.classList.remove("hidden");
+    if (chatScrollEl) chatScrollEl.scrollTop = 0;
     inputEl.value = "";
     autoGrow();
-    inputEl.focus();
-    window.scrollTo({top:0, behavior:"smooth"});
+    focusInput();
   });
   backBtn.addEventListener("click", () => {
     if (window.history.length > 1) window.history.back();

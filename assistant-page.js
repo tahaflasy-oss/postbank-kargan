@@ -110,7 +110,6 @@
   function setBusy(value) {
     busy = value;
     sendBtn.disabled = value;
-    inputEl.disabled = value;
     if (statusEl) statusEl.innerHTML = value ? '<i></i> در حال دریافت پاسخ…' : '<i></i> آماده پاسخ‌گویی';
   }
   async function getBotReply() {
@@ -152,8 +151,11 @@
       addBot(reply);
     } catch (error) {
       typing.remove();
+      history.pop();
       const message = error.name === "AbortError"
         ? "زمان پاسخ‌گویی تمام شد؛ لطفاً دوباره تلاش کنید."
+        : error instanceof TypeError
+        ? "ارتباط با سرویس برقرار نشد؛ اینترنت خود را بررسی کنید."
         : error.message || "در حال حاضر پاسخ‌گویی ممکن نیست. لطفاً بعداً تلاش کنید.";
       addBot(message, true);
     } finally {
@@ -166,10 +168,13 @@
     inputEl.style.height = Math.min(inputEl.scrollHeight, 130) + "px";
   }
 
+  inputEl.maxLength = 2000;
+  /* لمس دکمه ارسال فوکوس کادر را نگیرد تا کیبورد و کادر جابه‌جا نشوند */
+  sendBtn.addEventListener("pointerdown", event => event.preventDefault());
   sendBtn.addEventListener("click", () => send());
   inputEl.addEventListener("input", autoGrow);
   inputEl.addEventListener("keydown", event => {
-    if (event.key === "Enter" && !event.shiftKey) {
+    if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
       event.preventDefault();
       send();
     }

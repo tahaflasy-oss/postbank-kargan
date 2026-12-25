@@ -13,10 +13,19 @@
   let history = [];
   let busy = false;
 
-  /* ارتفاع واقعی قابل‌مشاهده (با کیبورد)؛ مانع پرش کادر ورودی */
+  /* فقط وقتی کیبورد باز است ارتفاع را دستی تنظیم کن؛ در بقیه حالت‌ها صفحه تمام‌قد است */
   function setAppHeight() {
-    const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-    document.documentElement.style.setProperty("--app-h", h + "px");
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const root = document.documentElement.style;
+    const keyboardOpen = vv.scale <= 1.01 && window.innerHeight - vv.height > 150;
+    if (keyboardOpen) {
+      root.setProperty("--app-h", vv.height + "px");
+      root.setProperty("--app-top", vv.offsetTop + "px");
+    } else {
+      root.removeProperty("--app-h");
+      root.removeProperty("--app-top");
+    }
   }
   if (window.visualViewport) {
     window.visualViewport.addEventListener("resize", setAppHeight);

@@ -1,16 +1,118 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#087a45"><title>دستیار هوشمند | پست بانک باجه کرگان</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="assistant-page.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>پست بانک باجه کرگان | دستیار هوشمند</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="assistant-page.css">
 </head>
-<body class="assistant-page">
-<header class="assistant-top"><a class="assistant-back" href="index.html" aria-label="بازگشت به سایت">→</a><a class="assistant-brand" href="index.html"><img src="logo-1.png" alt=""><span><b>پست بانک باجه کرگان</b><small>دستیار هوشمند</small></span></a><button id="newChat" class="new-chat">＋ گفت‌وگوی جدید</button></header>
-<main class="chat-shell"><aside class="chat-aside"><div class="aside-mark">✦</div><h1>دستیار هوشمند</h1><p>یک دستیار هوش مصنوعی برای پاسخ به پرسش‌های شما؛ از پرسش‌های عمومی تا راهنمایی درباره محتوای این وب‌سایت.</p><div class="aside-note"><b>یادآوری</b><span>پاسخ‌های مربوط به شرایط نهایی خدمات بانکی را از باجه یا مراجع رسمی استعلام کنید.</span></div><a href="index.html" class="back-site">بازگشت به صفحه اصلی سایت</a></aside>
-<section class="chat-main" aria-label="گفت‌وگو با دستیار"><div id="chatMessages" class="chat-messages" aria-live="polite"><div class="welcome-card"><div class="welcome-orb">✦</div><span class="eyebrow">AI ASSISTANT</span><h2>سلام! چه سؤالی در ذهن دارید؟</h2><p>سؤالتان را بنویسید؛ من برای پاسخ‌گویی اینجا هستم.</p><div class="prompt-grid"><button type="button">هوش مصنوعی چطور کار می‌کند؟</button><button type="button">چطور اقساط وام را محاسبه کنم؟</button><button type="button">برای دریافت تسهیلات چه مدارکی لازم است؟</button></div></div></div>
-<form id="chatForm" class="chat-composer"><textarea id="chatInput" rows="1" placeholder="هر سؤالی دارید اینجا بنویسید…" aria-label="سؤال شما" maxlength="6000"></textarea><button id="sendButton" type="submit" aria-label="ارسال سؤال"><svg viewBox="0 0 24 24"><path d="M4 12 20 4l-5 16-3-6-8-2Z"/><path d="m12 14 8-10"/></svg></button><div class="composer-meta"><span>Enter برای ارسال · Shift + Enter برای خط جدید</span><span id="connectionStatus">آماده پاسخ‌گویی</span></div></form></section></main>
-<script src="ai-config.js"></script><script src="assistant-page.js"></script>
-</body></html>
+<body>
+<div class="bg-blobs" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+
+<header class="topbar glass">
+  <button id="backBtn" class="glass-btn back-btn" type="button" aria-label="برگشت">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M4 12h16m0 0-6-6m6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+
+  <div class="brand">
+    <div class="brand-logo">
+      <svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="#007A4D"/><path d="M11 18c5 3 9 3 14 0M10 25c6 3 11 3 17 0M13 32c5 3 9 3 14 0" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>
+    </div>
+    <div class="brand-text">
+      <strong>پست بانک باجه کرگان</strong>
+      <span>دستیار هوشمند</span>
+    </div>
+  </div>
+
+  <button id="newChatBtn" class="glass-btn new-chat-btn" type="button">
+    <span class="plus">+</span>
+    <span>گفت‌وگوی جدید</span>
+  </button>
+</header>
+
+<main class="chat-shell">
+  <section id="welcome" class="welcome">
+    <!-- Modern AI visual instead of the star sticker -->
+    <div class="ai-visual" aria-hidden="true">
+      <span class="ring ring-1"></span>
+      <span class="ring ring-2"></span>
+      <span class="orbit-dot od1"></span>
+      <span class="orbit-dot od2"></span>
+
+      <div class="orb">
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <rect x="10" y="15" width="44" height="34" rx="13" fill="rgba(255,255,255,.96)"/>
+          <path d="M22 45l-3 9 11-7" fill="rgba(255,255,255,.96)"/>
+          <circle cx="24" cy="31" r="3" fill="#007A4D"/>
+          <circle cx="32" cy="31" r="3" fill="#00915F"/>
+          <circle cx="40" cy="31" r="3" fill="#007A4D"/>
+          <path d="M24 39c2.4 2 5.2 3 8 3s5.6-1 8-3" stroke="#007A4D" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <span class="orb-wave"><i></i><i></i><i></i><i></i><i></i></span>
+      </div>
+
+      <div class="float-card fc-top">
+        <span class="live-dot"></span>
+        پاسخ سریع
+      </div>
+      <div class="float-card fc-bottom">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 4h11l3 3v13H5V4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 9h6M9 13h6M9 17h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        شرایط وام
+      </div>
+    </div>
+
+    <p class="eyebrow">AI ASSISTANT</p>
+    <h1>سلام! چه سؤالی در ذهن دارید؟</h1>
+    <p class="sub">سؤالتان را بنویسید؛ من برای پاسخ‌گویی اینجا هستم.</p>
+
+    <div class="prompt-cards">
+      <button class="prompt-card" type="button" data-prompt="چطور اقساط وام را محاسبه کنم؟">
+        <span class="pc-icon">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="5" y="3" width="14" height="18" rx="3" stroke="currentColor" stroke-width="1.9"/><path d="M8.5 7.5h7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="9" cy="12" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/><circle cx="15" cy="12" r="1.1" fill="currentColor"/><circle cx="9" cy="16" r="1.1" fill="currentColor"/><circle cx="12" cy="16" r="1.1" fill="currentColor"/><circle cx="15" cy="16" r="1.1" fill="currentColor"/></svg>
+        </span>
+        <span class="pc-text"><strong>محاسبه اقساط وام</strong><small>مبلغ تقریبی قسط را ببینید</small></span>
+        <span class="pc-arrow">←</span>
+      </button>
+
+      <button class="prompt-card" type="button" data-prompt="برای دریافت تسهیلات چه مدارکی لازم است؟">
+        <span class="pc-icon">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 3h8l4 4v14H6V3z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9 12h6M9 16h6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        </span>
+        <span class="pc-text"><strong>مدارک تسهیلات</strong><small>مدارک لازم برای دریافت وام</small></span>
+        <span class="pc-arrow">←</span>
+      </button>
+
+      <button class="prompt-card" type="button" data-prompt="هوش مصنوعی چطور کار می‌کند؟">
+        <span class="pc-icon">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="8.5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="15.5" cy="12" r="1.2" fill="currentColor"/></svg>
+        </span>
+        <span class="pc-text"><strong>دستیار هوشمند</strong><small>با دستیار و خدمات آن آشنا شوید</small></span>
+        <span class="pc-arrow">←</span>
+      </button>
+    </div>
+  </section>
+
+  <section id="messages" class="messages" aria-live="polite"></section>
+</main>
+
+<footer class="composer-wrap">
+  <div class="composer glass">
+    <div class="composer-top">
+      <textarea id="input" rows="1" placeholder="هر سؤالی دارید اینجا بنویسید..."></textarea>
+      <button id="sendBtn" class="send-btn" type="button" aria-label="ارسال پیام">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M3.5 11.5 20 3l-6.8 17-3.2-6.8L3.5 11.5z" fill="currentColor"/><path d="M10 13.2 20 3" stroke="rgba(255,255,255,.85)" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="composer-meta">
+      <span class="status"><i></i> آماده پاسخ‌گویی</span>
+      <span class="hint">Enter برای ارسال • Shift + Enter برای خط جدید</span>
+    </div>
+  </div>
+</footer>
+
+<script src="ai-config.js"></script>
+<script src="assistant-page.js"></script>
+</body>
+</html>

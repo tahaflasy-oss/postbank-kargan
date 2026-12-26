@@ -213,3 +213,23 @@ body{
   margin:auto auto 0;
   padding-bottom:max(6px,env(safe-area-inset-bottom));
 }
+
+
+/* قالب‌بندی Markdown پاسخ‌های دستیار */
+.row.bot .bubble.markdown-body{white-space:normal;overflow-wrap:anywhere;line-height:2;text-align:right}
+.markdown-body p{margin:0 0 12px}.markdown-body p:last-child{margin-bottom:0}
+.markdown-body h2,.markdown-body h3,.markdown-body h4,.markdown-body h5{color:var(--green-950);font-weight:900;line-height:1.7;margin:16px 0 8px}
+.markdown-body h2{font-size:1.2em;padding-bottom:6px;border-bottom:1px solid #e4eee7}
+.markdown-body h3{font-size:1.1em}.markdown-body h4,.markdown-body h5{font-size:1.03em}
+.markdown-body strong{font-weight:900;color:#064e36}.markdown-body em{font-style:italic}
+.markdown-body ul,.markdown-body ol{padding-right:23px;margin:8px 0 13px}
+.markdown-body li{padding-right:3px;margin:4px 0}.markdown-body li::marker{color:var(--green-700);font-weight:800}
+.markdown-body blockquote{margin:12px 0;padding:9px 13px;border-right:3px solid var(--green-600);border-radius:9px 0 0 9px;background:#f2f8f4;color:#466253}
+.markdown-body code{direction:ltr;unicode-bidi:plaintext;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em;background:#edf5ef;color:#075b3b;border:1px solid #dcebe1;border-radius:6px;padding:2px 6px}
+.markdown-body pre{direction:ltr;text-align:left;overflow:auto;margin:12px 0;padding:14px;border-radius:13px;background:#10251c;color:#e5f5eb;border:1px solid #244c38;white-space:pre;line-height:1.65}
+.markdown-body pre code{display:block;background:transparent;color:inherit;border:0;border-radius:0;padding:0;font-size:12px;white-space:pre}
+.md-table-wrap{width:100%;overflow-x:auto;margin:12px 0;border:1px solid #e1ebe4;border-radius:12px}
+.md-table{width:100%;min-width:260px;border-collapse:collapse;font-size:.92em;line-height:1.7}
+.md-table th,.md-table td{padding:9px 11px;text-align:right;border-bottom:1px solid #e8efe9}
+.md-table th{background:#edf6f0;color:#064e36;font-weight:900}.md-table tr:last-child td{border-bottom:0}
+.markdown-body hr{border:0;border-top:1px solid #e2ece5;margin:14px 0}

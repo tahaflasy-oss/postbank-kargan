@@ -59,6 +59,117 @@
     messagesEl.append(row);
     scrollDown();
   }
+
+  /* تبدیل Markdown پاسخ مدل به HTML امن */
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, ch => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[ch]));
+  }
+
+  function renderInline(value) {
+    let out = escapeHTML(value);
+    out = out.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+    out = out.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+    out = out.replace(/__([^_\n]+)__/g, '<strong>$1</strong>');
+    out = out.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>');
+    out = out.replace(/(^|[^_])_([^_\n]+)_(?!_)/g, '$1<em>$2</em>');
+    return out;
+  }
+
+  function renderMarkdown(markdown) {
+    const lines = String(markdown).replace(/\r\n?/g, "\n").split("\n");
+    const html = [];
+    let paragraph = [], listType = "", inCode = false, codeLines = [], codeLang = "";
+
+    const flushParagraph = () => {
+      if (paragraph.length) {
+        html.push("<p>" + paragraph.map(renderInline).join("<br>") + "</p>");
+        paragraph = [];
+      }
+    };
+    const closeList = () => {
+      if (listType) {
+        html.push(listType === "ul" ? "</ul>" : "</ol>");
+        listType = "";
+      }
+    };
+    const isTableRow = line => /^\s*\|.*\|\s*$/.test(line);
+    const cells = line => line.trim().replace(/^\||\|$/g, "").split("|").map(x => x.trim());
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+
+      if (inCode) {
+        if (/^\s*```/.test(line)) {
+          html.push("<pre><code" + (codeLang ? ' class="language-' + escapeHTML(codeLang) + '"' : "") + ">" +
+            escapeHTML(codeLines.join("\n")) + "</code></pre>");
+          inCode = false; codeLines = []; codeLang = "";
+        } else codeLines.push(line);
+        continue;
+      }
+
+      const fence = line.match(/^\s*```([\w+-]*)\s*$/);
+      if (fence) {
+        flushParagraph(); closeList(); inCode = true; codeLang = fence[1] || "";
+        continue;
+      }
+      if (!line.trim()) { flushParagraph(); closeList(); continue; }
+
+      if (isTableRow(line) && i + 1 < lines.length &&
+          /^\s*\|?(?:\s*:?-{3,}:?\s*\|)+\s*:?-{3,}:?\s*\|?\s*$/.test(lines[i + 1])) {
+        flushParagraph(); closeList();
+        const headers = cells(line); i++;
+        const rows = [];
+        while (i + 1 < lines.length && isTableRow(lines[i + 1])) {
+          i++; rows.push(cells(lines[i]));
+        }
+        html.push('<div class="md-table-wrap"><table class="md-table"><thead><tr>' +
+          headers.map(c => "<th>" + renderInline(c) + "</th>").join("") +
+          "</tr></thead><tbody>" +
+          rows.map(row => "<tr>" + headers.map((_, idx) =>
+            "<td>" + renderInline(row[idx] || "") + "</td>").join("") + "</tr>").join("") +
+          "</tbody></table></div>");
+        continue;
+      }
+
+      const heading = line.match(/^(#{1,4})\s+(.+)$/);
+      if (heading) {
+        flushParagraph(); closeList();
+        const level = Math.min(heading[1].length + 1, 5);
+        html.push("<h" + level + ">" + renderInline(heading[2].replace(/\s+#+\s*$/, "")) +
+          "</h" + level + ">");
+        continue;
+      }
+      if (/^\s*([-*_])\s*\1\s*\1+\s*$/.test(line)) {
+        flushParagraph(); closeList(); html.push("<hr>"); continue;
+      }
+      const quote = line.match(/^\s*>\s?(.*)$/);
+      if (quote) {
+        flushParagraph(); closeList();
+        html.push("<blockquote>" + renderInline(quote[1]) + "</blockquote>");
+        continue;
+      }
+
+      const unordered = line.match(/^\s*[-*+]\s+(.+)$/);
+      const ordered = line.match(/^\s*\d+[.)]\s+(.+)$/);
+      if (unordered || ordered) {
+        flushParagraph();
+        const wanted = unordered ? "ul" : "ol";
+        if (listType !== wanted) {
+          closeList(); listType = wanted;
+          html.push(wanted === "ul" ? "<ul>" : "<ol>");
+        }
+        html.push("<li>" + renderInline((unordered || ordered)[1]) + "</li>");
+        continue;
+      }
+      closeList(); paragraph.push(line);
+    }
+    if (inCode) html.push("<pre><code>" + escapeHTML(codeLines.join("\n")) + "</code></pre>");
+    flushParagraph(); closeList();
+    return html.join("");
+  }
+
   function addBot(text, isError=false) {
     const row = document.createElement("div");
     row.className = "row bot";
@@ -69,7 +180,8 @@
     const bubble = document.createElement("div");
     bubble.className = "bubble";
     if (isError) bubble.style.borderColor = "rgba(180,65,45,.28)";
-    bubble.textContent = text;
+    if (isError) bubble.textContent = text;
+    else { bubble.classList.add("markdown-body"); bubble.innerHTML = renderMarkdown(text); }
     const meta = document.createElement("div");
     meta.className = "bot-meta";
     const time = document.createElement("time");

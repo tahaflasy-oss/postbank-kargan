@@ -1,0 +1,59 @@
+{
+  "background_color": "#ffffff",
+  "description": "راهنمای پست بانک باجه کرگان؛ آشنایی با طرح‌های تسهیلات پست بانک، شرایط و مدارک دریافت تسهیلات، محاسبه اقساط و اطلاعیه‌های کرگان.",
+  "dir": "rtl",
+  "display": "standalone",
+  "name": "پست بانک باجه کرگان",
+  "orientation": "portrait",
+  "scope": "/postbank-kargan/",
+  "short_name": "پست بانک کرگان",
+  "start_url": "/postbank-kargan/",
+  "theme_color": "#087a45",
+  "icons": [
+    {
+      "src": "https://tahaflasy-oss.github.io/postbank-kargan/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "isSquare": true,
+      "isPng": true,
+      "isWebp": false,
+      "isJpg": false,
+      "width": 192,
+      "is512x512": false,
+      "is256x256": false,
+      "is192x192": true
+    },
+    {
+      "src": "https://tahaflasy-oss.github.io/postbank-kargan/apple-touch-icon.png",
+      "type": "image/png",
+      "sizes": "180x180",
+      "isSquare": true,
+      "isPng": true,
+      "isWebp": false,
+      "isJpg": false,
+      "width": 180,
+      "is512x512": false,
+      "is256x256": false,
+      "is192x192": false
+    },
+    {
+      "src": "https://tahaflasy-oss.github.io/postbank-kargan/logo-1.png",
+      "type": "image/png",
+      "sizes": "256x256",
+      "isSquare": true,
+      "isPng": true,
+      "isWebp": false,
+      "isJpg": false,
+      "width": 256,
+      "is512x512": false,
+      "is256x256": true,
+      "is192x192": false
+    }
+  ],
+  "id": "/postbank-kargan/",
+  "lang": "fa",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone"
+  ]
+}
